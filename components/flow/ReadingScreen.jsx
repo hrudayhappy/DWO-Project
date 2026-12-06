@@ -191,7 +191,7 @@ export default function ReadingScreen({ company, scope, docs, feed, onDone, onCa
   }, [finished, reduce]);
 
   const total = BUCKETS.reduce((n, b) => n + buckets[b.fw].length, 0);
-  const color = fw ? BUCKET[fw].color : "#ffffff";
+  const color = fw ? BUCKET[fw].color : "rgb(var(--fg))";
 
   return (
     <main className="lx fx rx" style={{ "--ember-k": 0.45, "--ice-k": 0.45, "--scan": view.fw ? BUCKET[view.fw].color : color }}>
@@ -298,7 +298,7 @@ export default function ReadingScreen({ company, scope, docs, feed, onDone, onCa
                   <header>
                     <i aria-hidden="true" />
                     <div><b>{b.name}{checked && <em className="rx-ok"><Check size={11} strokeWidth={3} aria-hidden="true" />Checked</em>}</b><span>{b.sub}</span></div>
-                    <motion.strong key={items.length} initial={reduce || !items.length ? false : { scale: 1.35, color: b.color }} animate={{ scale: 1, color: "#ffffff" }} transition={{ duration: 0.4 }}>{items.length}</motion.strong>
+                    <motion.strong key={items.length} className={reduce || !items.length ? "" : "flash"} initial={reduce || !items.length ? false : { scale: 1.35 }} animate={{ scale: 1 }} transition={{ duration: 0.4 }}>{items.length}</motion.strong>
                   </header>
                   <ul>
                     <AnimatePresence initial={false}>
@@ -324,7 +324,7 @@ export default function ReadingScreen({ company, scope, docs, feed, onDone, onCa
           <div className="rx-fly" aria-hidden="true">
             <AnimatePresence>
               {flying.map((f) => (
-                <motion.div key={f.id} className={`rx-chip ${f.c.verified ? "" : "bad"}`} style={{ "--c": BUCKET[f.c.fw]?.color || "#fff" }}
+                <motion.div key={f.id} className={`rx-chip ${f.c.verified ? "" : "bad"}`} style={{ "--c": BUCKET[f.c.fw]?.color || "rgb(var(--fg))" }}
                   initial={{ x: f.from.x, y: f.from.y, opacity: 0, scale: 1 }}
                   animate={{ x: [f.from.x, f.mid.x, f.to.x], y: [f.from.y, f.mid.y, f.to.y], opacity: [0, 1, f.c.verified ? 1 : 0.4], scale: [1, 1, 0.6] }}
                   exit={{ opacity: 0, transition: { duration: 0.12 } }}

@@ -16,7 +16,20 @@ const ICE = { top: 0xeef7ff, a: 0xbce1ff, b: 0x7fb3e2, line: 0xaed8ff, glow: 0x6
 const GOLD = { top: 0xffe4a6, a: 0xf7c35c, b: 0xc58f2c, line: 0xffd27a, glow: 0xffb340 };
 const ROSE = { top: 0xffc9d3, a: 0xf59aab, b: 0xbf6a7c };
 const WHITE_DOT = { line: 0xffffff, glow: 0xffffff };
-const PLATE = { top: 0x2c2826, a: 0x221e1d, b: 0x191615 };
+const PLATE_DARK = { top: 0x2c2826, a: 0x221e1d, b: 0x191615 };
+const PLATE_LIGHT = { top: 0xebe7e2, a: 0xdad5cf, b: 0xc9c3bc };
+let PLATE = PLATE_DARK, LIGHT = false;
+const DARK_LINES = { e: EMBER.line, i: ICE.line, g: GOLD.line };
+// Light mode: a pale plate, deeper accent lines, and soft (not additive) glows, which would
+// otherwise wash out to white on a light background.
+export function setLight(on) {
+  LIGHT = !!on;
+  PLATE = LIGHT ? PLATE_LIGHT : PLATE_DARK;
+  EMBER.line = LIGHT ? 0xe0622c : DARK_LINES.e;
+  ICE.line = LIGHT ? 0x3d84c6 : DARK_LINES.i;
+  GOLD.line = LIGHT ? 0xc98f1c : DARK_LINES.g;
+  WHITE_DOT.line = LIGHT ? 0x5b544e : 0xffffff; WHITE_DOT.glow = LIGHT ? 0x8b837b : 0xffffff;
+}
 const INK = 0x15110f;
 
 let T = EMBER, RES = new THREE.Vector2(800, 600), VIEW = "iso", ANIM = [];
@@ -81,12 +94,12 @@ function path(pts) { const c = new THREE.CurvePath(); for (let i = 0; i < pts.le
 const arc = (a, b, lift = 1.2) => new THREE.QuadraticBezierCurve3(a, V((a.x + b.x) / 2, Math.max(a.y, b.y) + lift, (a.z + b.z) / 2), b);
 
 function glow(parent, color, size = 0.6, opacity = 0.85) {
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity }));
-  s.scale.setScalar(size); parent.add(s); return s;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color, blending: LIGHT ? THREE.NormalBlending : THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: LIGHT ? opacity * 0.5 : opacity }));
+  s.userData.glow = true; s.scale.setScalar(size); parent.add(s); return s;
 }
 function pool(parent, color, x, z, w, d, opacity = 0.2) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: glowTex(), color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity }));
-  m.rotation.x = -Math.PI / 2; m.scale.set(w, d, 1); m.position.set(x, 0.006, z); parent.add(m); return m;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: glowTex(), color, blending: LIGHT ? THREE.NormalBlending : THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: LIGHT ? opacity * 0.6 : opacity }));
+  m.userData.glow = true; m.rotation.x = -Math.PI / 2; m.scale.set(w, d, 1); m.position.set(x, 0.006, z); parent.add(m); return m;
 }
 function shadow(parent, r = 0.4, opacity = 0.55) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shadowTex(), transparent: true, depthWrite: false, opacity }));
@@ -146,11 +159,11 @@ function along(stations, tau, move, dwell) {
 const facing = () => (VIEW === "iso" ? Math.PI / 4 : 0.18);
 
 function plate(parent, w, d, { pools = [[T, 0, 0, 1]], rim = T } = {}) {
-  solid(parent, new RoundedBoxGeometry(w, 0.22, d, 4, 0.1), { y: -0.11, pal: PLATE, ink: 0x4a4440, thr: 40 });
+  solid(parent, new RoundedBoxGeometry(w, 0.22, d, 4, 0.1), { y: -0.11, pal: PLATE, ink: LIGHT ? 0xb3aca4 : 0x4a4440, thr: 40 });
   const pts = [], step = 0.8;
   for (let x = -w / 2 + step; x < w / 2 - 0.1; x += step) pts.push(V(x, 0.003, -d / 2 + 0.14), V(x, 0.003, d / 2 - 0.14));
   for (let z = -d / 2 + step; z < d / 2 - 0.1; z += step) pts.push(V(-w / 2 + 0.14, 0.003, z), V(w / 2 - 0.14, 0.003, z));
-  lines(parent, pts, 0x3b3633, 0.7);
+  lines(parent, pts, LIGHT ? 0xd2ccc5 : 0x3b3633, 0.7);
   pools.forEach(([pal, px, pz, k]) => pool(parent, pal.glow, px, pz, w * 0.9 * k, d * 0.9 * k, 0.17));
   solid(parent, new RoundedBoxGeometry(w - 0.06, 0.05, d - 0.06, 4, 0.025), { y: -0.245, pal: rim, edges: false });
 }
@@ -692,7 +705,7 @@ function fitBox(root) {
   root.updateMatrixWorld(true);
   (function walk(o) {
     if (o.userData.noFit) return;
-    if (o.geometry && !o.isSprite && o.material && o.material.blending !== THREE.AdditiveBlending) {
+    if (o.geometry && !o.isSprite && !o.userData.glow && o.material && o.material.blending !== THREE.AdditiveBlending) {
       if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
       tmp.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
       if (Number.isFinite(tmp.min.x)) out.union(tmp);

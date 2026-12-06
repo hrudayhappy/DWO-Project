@@ -211,52 +211,27 @@ function Design({ F, logo, company }) {
 }
 
 // ---------- small versions for the summary tiles ----------
-const MW = 200, MH = 120;
+// One clean grid per framework, laid out like its full matrix: every option is named, the
+// company's result is outlined and carries the logo.
+const MINI = {
+  F1: { cols: 2, of: (F) => F.quadrant, cells: [["Low", "Low", "white"], ["Low-moderate", "Low–moderate", "ice"], ["Moderate-high", "Moderate–high", "ember"], ["High", "High", "both"]] },
+  F2: { cols: 2, of: (F) => F.type, cells: [["Prospector", "Prospector", "ember"], ["Analyzer", "Analyzer", "both"], ["Reactor", "Reactor", "grey"], ["Defender", "Defender", "ice"]] },
+  F3: { cols: 2, of: (F) => F.classification, cells: [["Exploration-oriented", "Exploration-led", "ember"], ["Ambidextrous", "Ambidextrous", "both"], ["Balanced at a modest level", "Modest balance", "white"], ["Exploitation-oriented", "Exploitation-led", "ice"]] },
+  F4: { cols: 3, of: (F) => F.mode, cells: [["Structural ambidexterity", "Structural", "both"], ["Contextual ambidexterity", "Contextual", "ember"], ["Sequential adjustment", "Sequential", "white"], ["Risk of isolation", "Unit cut off", "white"], ["Risk of constraint", "Unit held back", "white"], ["No ambidextrous design", "No dual design", "grey"]] },
+};
 export function MiniMatrix({ fw, F, logo, company }) {
+  const m = MINI[fw];
   const ok = F.status === "ok";
-  const l = 4, r = MW - 4, t = 4, b = MH - 4, w = (r - l) / 2, h = (b - t) / 2;
-  let cells = [], mark = null, extra = null;
-  const clampTo = (x, y, c) => (c ? [Math.min(Math.max(x, c.x + 16), c.x + w - 16), Math.min(Math.max(y, c.y + 16), c.y + h - 16)] : [x, y]);
-  if (fw === "F1") {
-    cells = [["Low", l, t, "white"], ["Low-moderate", l + w, t, "ice"], ["Moderate-high", l, t + h, "ember"], ["High", l + w, t + h, "both"]].map(([k, x, y, tone]) => ({ k, x, y, tone }));
-    if (ok) { const c = cells.find((q) => q.k === F.quadrant); mark = clampTo(l + ((F.scores.complexity - 1) / 4) * (r - l), t + ((F.scores.change - 1) / 4) * (b - t), c); }
-  } else if (fw === "F2") {
-    cells = [["Prospector", l, t, "ember"], ["Analyzer", l + w, t, "both"], ["Reactor", l, t + h, "grey"], ["Defender", l + w, t + h, "ice"]].map(([k, x, y, tone]) => ({ k, x, y, tone }));
-    if (ok) {
-      const c = cells.find((q) => q.k === F.type);
-      mark = F.type === "Reactor" ? [c.x + w / 2, c.y + h / 2] : clampTo(l + sx(F.scores.exploitativeShare) * (r - l), b - sx(F.scores.exploratoryShare) * (b - t), c);
-    }
-  } else if (fw === "F3") {
-    const X = (v) => l + ((v - 1) / 4) * (r - l), Y = (v) => b - ((v - 1) / 4) * (b - t);
-    const pts = (list) => list.map(([a, c]) => `${X(a)},${Y(c)}`).join(" ");
-    const on = ok ? REGION[F.classification] : null;
-    const c = (k, tone) => `mx-cell ${tone} ${on ? (on === k ? "on" : "off") : ""}`;
-    extra = <>
-      <polygon points={pts([[1, 1.75], [1, 5], [4.25, 5]])} className={c("em", "ember")} />
-      <polygon points={pts([[1.75, 1], [5, 1], [5, 4.25]])} className={c("ic", "ice")} />
-      <polygon points={pts([[1, 1], [1.75, 1], [5, 4.25], [5, 5], [4.25, 5], [1, 1.75]])} className={c("band", "white")} />
-      <polygon points={pts([[3.5, 3.5], [4.25, 3.5], [5, 4.25], [5, 5], [4.25, 5], [3.5, 4.25]])} className={c("amb", "both")} />
-    </>;
-    if (ok) mark = [X(F.scores.exploitation), Y(F.scores.exploration)];
-  } else {
-    const core = F.scores.core, st = STATE_OF[F.mode];
-    const X = (v) => l + ((v - 1) / 4) * (r - l);
-    extra = <>
-      <rect x={l} y={18} width={X(2.5) - l} height={30} rx="8" className={`mx-cell ember ${F.scores.coreLabel === "Organic" ? "on" : "off"}`} />
-      <rect x={X(2.5)} y={18} width={X(3.5) - X(2.5)} height={30} className={`mx-cell white ${F.scores.coreLabel === "Mixed" ? "on" : "off"}`} />
-      <rect x={X(3.5)} y={18} width={r - X(3.5)} height={30} rx="8" className={`mx-cell ice ${F.scores.coreLabel === "Mechanistic" ? "on" : "off"}`} />
-      {STATES.map((q, i) => <rect key={q.k} x={l + i * ((r - l) / 4) + 3} y={70} width={(r - l) / 4 - 6} height={38} rx="7" className={`mx-cell ${q.k === "structural" ? "both" : "white"} ${st === q.k ? "on" : "off"}`} />)}
-    </>;
-    if (core != null) mark = [X(core), 33];
-  }
+  const at = ok ? m.of(F) : null;
   return (
-    <div className="mx mx-mini">
-      <svg viewBox={`0 0 ${MW} ${MH}`} aria-hidden="true">
-        <Defs />
-        {cells.map((c) => <rect key={c.k} x={c.x} y={c.y} width={w} height={h} rx="2" className={`mx-cell ${c.tone} ${ok ? (c.k === ({ F1: F.quadrant, F2: F.type }[fw]) ? "on" : "off") : ""}`} />)}
-        {extra}
-      </svg>
-      {mark && <span className="mx-mini-dot" style={{ left: `${(mark[0] / MW) * 100}%`, top: `${(mark[1] / MH) * 100}%` }}><Logo logo={logo} company={company} size={26} /></span>}
+    <div className={`mm mm-${m.cols}`} aria-hidden="true">
+      {m.cells.map(([k, label, tone]) => (
+        <div key={k} className={`mm-c ${tone} ${at === k ? "on" : ""}`}>
+          {at === k && <Logo logo={logo} company={company} size={24} />}
+          <span>{label}</span>
+        </div>
+      ))}
+      {!ok && <p className="mm-none">Not enough evidence</p>}
     </div>
   );
 }

@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, FileStack, ScanSearch, Gauge } from "lucide-react";
 import BalanceSlider from "./BalanceSlider";
+import ThemeToggle from "@/components/ThemeToggle";
 import SceneRow from "./SceneRow";
 import { REGIMES, zoneOf } from "./content";
 
@@ -31,7 +32,7 @@ export default function Landing({ children, testMode, saved }) {
             <a href="#how" onClick={go("how")}>How it works</a>
             <a href="#analyse" onClick={go("analyse")}>Analyse</a>
           </nav>
-          <span className="lx-course">IIM Lucknow · DWO</span>
+          <div className="lx-nav-right"><span className="lx-course">IIM Lucknow · DWO</span><ThemeToggle /></div>
         </header>
 
         {saved && (

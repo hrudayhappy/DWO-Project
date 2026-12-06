@@ -3,6 +3,7 @@
 // scene into its card's window, so the page holds a single graphics context.
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
+import { useTheme } from "@/components/ThemeToggle";
 
 const STILL_AT = 9;       // seconds into a scene when everything has assembled
 const STAGGER = 0.35;     // each card starts a little after the one before
@@ -14,6 +15,7 @@ export default function SceneRow({ regime }) {
   const [playing, setPlaying] = useState(true);
   const e = useRef({ mod: null, r: null, scenes: [], t: [0, 0, 0], last: 0, raf: 0, inView: true, reduce: false, rects: [], W: 0, H: 0, dirty: 0 }).current;
   const live = useRef(playing); live.current = playing;
+  const theme = useTheme();
 
   function measure() {
     const row = rowRef.current; if (!row || !e.r) return;
@@ -82,6 +84,7 @@ export default function SceneRow({ regime }) {
     if (!ready) return;
     const timer = setTimeout(() => {
       const old = e.scenes;
+      e.mod.setLight(theme === "light");
       e.scenes = regime.cards.map((c) => e.mod.buildScene(c.code));
       old.forEach((s) => e.mod.disposeScene(s));
       e.t = [0, -STAGGER, -2 * STAGGER];
@@ -89,7 +92,7 @@ export default function SceneRow({ regime }) {
     }, 40);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, regime.key]);
+  }, [ready, regime.key, theme]);
 
   function replay(i) { e.t[i] = 0; if (!live.current) setPlaying(true); drawAll(); e.dirty = 4; }
 

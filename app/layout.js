@@ -6,6 +6,8 @@ import "./globals.css";
 import "./landing.css";
 import "./flow.css";
 import "./diagnosis.css";
+import "./theme.css";
+import { THEME_INIT } from "@/lib/theme";
 
 export const metadata = {
   title: "Ambidexterity Analyzer",
@@ -14,7 +16,8 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_INIT }} /></head>
       <body>{children}</body>
     </html>
   );

@@ -11,7 +11,7 @@ import DataModal from "./DataModal";
 import { ICONS } from "./icons";
 import { LENSES } from "./theory";
 import { COPY, WHY, plainMeaning, keyQuotes, ruleChecks, sourceLabel, typeLabel, datasetCsv, CONF } from "./explain";
-import { companyShortName } from "@/lib/conclude";
+import { companyShortName, headlineFor } from "@/lib/conclude";
 
 const n1 = (v) => (v == null ? "–" : Number(v).toFixed(1));
 const FW = ["F1", "F2", "F3", "F4"];
@@ -311,7 +311,7 @@ export default function DiagnosisScreen({ result, onReset, testMode }) {
             <div className="dn-id-text"><b>{result.context.company}</b><span>{result.context.scope !== "Whole company" ? `${result.context.scope} · ` : ""}{result.run.fy?.long ? `${result.run.fy.long} · ` : ""}Indian automobile manufacturers</span></div>
             {testMode && <span className="lx-chip lx-test"><i aria-hidden="true" />Test mode: AI responses are simulated</span>}
           </div>
-          {result.conclusion ? <h1>{result.conclusion.headline}</h1> : <h1 className="dn-h1-wait">{verdict.t}.</h1>}
+          {result.conclusion ? <h1>{headlineFor(result)}</h1> : <h1 className="dn-h1-wait">{verdict.t}.</h1>}
           <div className="dn-verdict-row">
             <p className={`dn-verdict ${verdict.k}`}>{verdict.i}{verdict.t}{n ? `: ${result.flags.map((f) => f.flag.toLowerCase()).join(" and ")}` : ""}</p>
             <InfoButton open={why} onClick={() => setWhy(!why)} controls="dn-why-panel">Why this verdict</InfoButton>

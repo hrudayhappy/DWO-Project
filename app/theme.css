@@ -1,0 +1,81 @@
+/* ---------- light theme ----------
+   Warm paper background, white cards with soft shadows, and deeper ember and ice so accents
+   stay readable on white. Every screen reads these tokens, so this block re-themes the app. */
+html[data-theme="light"] .lx {
+  --fg: 28 25 23; --bg-rgb: 246 244 241;
+  --bg: #f6f4f1; --surface: #ffffff; --surface-2: #ffffff; --modal: #ffffff; --stage: #ebe7e1;
+  --scrim: rgba(40,32,26,.3); --bar-bg: rgba(255,255,255,.88);
+  --glass: rgba(255,255,255,.72); --glass-2: #ffffff;
+  --muted: rgb(var(--fg) / .68); --faint: rgb(var(--fg) / .52);
+  --ember: #e8622c; --ember-rgb: 232 98 44; --ember-soft: #b8481a; --ember-2: #a8431b;
+  --ice: #3b82c4; --ice-rgb: 59 130 196; --ice-deep: #2f6ea8; --ice-2: #2a6db0; --ice-3: #2a5f94;
+  --ok: #1e9a58; --ok-rgb: 30 154 88; --ok-2: #17824a; --ok-3: #17824a;
+  --warn: #b37a0a; --bad: #c2412d; --bad-rgb: 214 72 50;
+  --fw1: #2b7fc0; --fw2: #b27c08; --fw3: #d9561f; --fw4: #6d58d1;
+  --card-shadow: 0 1px 2px rgba(40,32,26,.05), 0 12px 32px -20px rgba(40,32,26,.28);
+}
+html[data-theme="light"] .lx[data-regime="ambi"] { --accent: #8a5a3c; }
+
+/* ambient light: softer on paper */
+html[data-theme="light"] .lx-glow { opacity: .5; }
+html[data-theme="light"] .lx-glow .g3 { display: none; }
+
+/* cards become white sheets */
+html[data-theme="light"] :is(.lx-card, .lx-box, .lx-steps li, .lx-analyse, .rx-reader, .rx-bucket, .vx-card, .vx-tile,
+  .vx-theory, .vx-signals, .dn-frame, .dn-rec, .dn-tile, .dn-basis-panel, .dn-points li, .dn-stats div, .dm-flow li:not(.res),
+  .dn-pc > div, .dn-quotes li, .dn-ev blockquote, .dn-rules li:not(.raised), .dm-conf) {
+  background: #fff; border-color: rgb(var(--fg) / .08); box-shadow: var(--card-shadow);
+}
+html[data-theme="light"] .dn-steps button:not(.on) { background: #fff; border-color: rgb(var(--fg) / .1); }
+html[data-theme="light"] :is(.dn-tile:hover, .dn-steps button:not(.on):hover) { background: #fff; border-color: color-mix(in srgb, var(--c, #000) 55%, transparent); }
+html[data-theme="light"] .lx-view { border-color: rgb(var(--fg) / .06);
+  background: radial-gradient(110% 80% at 50% 75%, #ffffff, rgba(255,255,255,0) 70%), #efebe5; }
+
+/* light panels (theory diagrams, matrices) sit on white cards: give them a soft grey sheet */
+html[data-theme="light"] .dg { --paper: #f3f4f6; --cell-0: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(23,24,27,.06); }
+html[data-theme="light"] .dn-id .mx-logo { box-shadow: 0 0 0 1px rgba(23,24,27,.1), 0 8px 20px -10px rgba(40,32,26,.4); }
+
+/* primary buttons are ink on paper; keep their shadows light */
+html[data-theme="light"] :is(.lx .runb-idle, .dn-primary, .lx-cta) { box-shadow: 0 10px 24px -12px rgba(40,32,26,.45); }
+html[data-theme="light"] .lx-handle { box-shadow: 0 8px 22px rgba(40,32,26,.22), 0 0 0 6px rgba(255,255,255,.8); }
+
+/* reading screen stage */
+html[data-theme="light"] .rx-view { background: radial-gradient(70% 70% at 50% 40%, #ffffff, rgba(255,255,255,0) 70%), var(--stage); }
+html[data-theme="light"] .rx-sheet, html[data-theme="light"] .rx-cover { box-shadow: 0 24px 50px -20px rgba(40,32,26,.35); }
+html[data-theme="light"] .rx-chip { box-shadow: 0 10px 24px rgba(40,32,26,.2), 0 0 0 3px color-mix(in srgb, var(--c) 40%, transparent); }
+
+/* messages */
+html[data-theme="light"] .lx .warn { background: #fff7e6; border-color: #f1d79c; color: #7a5300; }
+html[data-theme="light"] .lx .error { background: #fff0ec; border-color: #f2b9ab; color: #9a2c17; }
+
+/* modal */
+html[data-theme="light"] .dm { box-shadow: 0 40px 90px -30px rgba(40,32,26,.45); }
+
+/* recommendation icon tile */
+html[data-theme="light"] .dn-rec .ico { background: #f3f4f6; }
+
+/* theme switch */
+.lx-theme { width: 34px; height: 34px; display: inline-grid; place-items: center; flex: none; border-radius: 50%; border: 1px solid var(--line); background: var(--glass); color: var(--muted); cursor: pointer; transition: color .2s, background-color .2s; }
+.lx-theme:hover { color: rgb(var(--fg)); background: rgb(var(--fg) / .08); }
+.lx-nav-right, .fx-top-right { display: inline-flex; align-items: center; gap: 10px; }
+.lx-nav-right { justify-self: end; }
+
+/* small notes tuned for dark backgrounds */
+html[data-theme="light"] .vx-count-big .vx-fill { border-color: rgb(var(--ice-rgb) / .3); background: rgb(var(--ice-rgb) / .08); color: var(--ice-3); }
+html[data-theme="light"] .vx-n.no { background: #fff3d9; color: #8a5d00; }
+html[data-theme="light"] :is(.lx .dz-ask, .lx .dz-notice) { color: #8a5d00; }
+html[data-theme="light"] .rx-chip.bad { background: #e7e2dc; color: rgb(var(--fg) / .55); }
+
+/* the data modal takes focus when it opens; it needs no focus ring of its own */
+.lx .dm:focus-visible, .dm:focus { outline: none; }
+
+/* phones: keep the theme switch in reach, and give the summary tiles the full width */
+@media (max-width: 720px) {
+  .lx-nav-right .lx-course { display: none; }
+  .fx-top-right .dn-primary { display: none; }
+}
+@media (max-width: 600px) {
+  .dn-summary { grid-template-columns: minmax(0, 1fr); }
+}
+.fx-top-right .lx-ghost { white-space: nowrap; }

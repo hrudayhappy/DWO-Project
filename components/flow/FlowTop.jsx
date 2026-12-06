@@ -2,6 +2,7 @@
 // Top bar for the dark working screens: brand, where you are in the four steps, and an action.
 import { useEffect } from "react";
 import { Check } from "lucide-react";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const STEPS = ["Upload", "Read", "Review", "Diagnosis"];
 
@@ -23,7 +24,7 @@ export default function FlowTop({ step, children }) {
           </li>
         ))}
       </ol>
-      <div className="fx-top-right">{children}</div>
+      <div className="fx-top-right">{children}<ThemeToggle /></div>
     </header>
   );
 }
