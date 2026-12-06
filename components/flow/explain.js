@@ -32,6 +32,7 @@ export function ruleChecks(result) {
   const ok = (f) => f.status === "ok";
   const XI = F3.scores.exploration;
   const uncertain = ["High", "Moderate-high"].includes(F1.quadrant);
+  const clear = ok(F2) && ["Prospector", "Analyzer", "Defender"].includes(F2.type);
   const missing = (...fs) => `Not tested: ${fs.filter((f) => !ok(f)).map((f) => ({ F1: "environment", F2: "strategy", F3: "behaviour", F4: "structure" }[f.id])).join(" and ")} lacked evidence`;
   const rules = [
     { id: "deficit", flag: "Exploration deficit", pair: ["F1", "F3"], condition: "High or moderate-high uncertainty, and an exploration score of 2.5 or below",
@@ -39,7 +40,8 @@ export function ruleChecks(result) {
     { id: "excess", flag: "Exploration excess", pair: ["F1", "F3"], condition: "Low uncertainty, and an exploration-oriented profile",
       test: ok(F1) && ok(F3), values: `${F1.output}; ${F3.output}`, fired: ok(F1) && ok(F3) && F1.quadrant === "Low" && F3.classification === "Exploration-oriented", why: missing(F1, F3) },
     { id: "gap", flag: "Espoused–enacted gap", pair: ["F2", "F3"], condition: "Prospector or Analyzer strategy with an exploitation-oriented profile, or Defender with an exploration-oriented one",
-      test: ok(F2) && ok(F3), values: `${F2.output}; ${F3.output}`, fired: ok(F2) && ok(F3) && ((["Prospector", "Analyzer"].includes(F2.type) && F3.classification === "Exploitation-oriented") || (F2.type === "Defender" && F3.classification === "Exploration-oriented")), why: missing(F2, F3) },
+      test: clear && ok(F3), values: `${F2.output}; ${F3.output}`, fired: clear && ok(F3) && ((["Prospector", "Analyzer"].includes(F2.type) && F3.classification === "Exploitation-oriented") || (F2.type === "Defender" && F3.classification === "Exploration-oriented")),
+      why: ok(F2) && !clear ? `Not tested: the strategy reads as ${F2.output}, so there is no consistent stated strategy to compare` : missing(F2, F3) },
     { id: "unsupported", flag: "Unsupported exploration", pair: ["F3", "F4"], condition: "Exploration score of 3.5 or above, without an ambidextrous design",
       test: ok(F3) && ok(F4), values: `Exploration ${n1(XI)}; ${F4.output}`, fired: ok(F3) && ok(F4) && XI >= 3.5 && F4.mode === "No ambidextrous design", why: missing(F3, F4) },
     { id: "underused", flag: "Underused structure", pair: ["F3", "F4"], condition: "A separate exploratory unit, with an exploration score of 2.5 or below",
@@ -163,6 +165,9 @@ export const COPY = {
 
 export function plainMeaning(fw, F) {
   if (F.status !== "ok") return "Not enough evidence in the documents to place the company on this framework.";
+  if (fw === "F2" && F.type === "Reactor") return F.scores.statements < 5
+    ? `Only ${F.scores.statements} statement${F.scores.statements === 1 ? "" : "s"} of intent could be classified: too few to show a consistent strategy.`
+    : "The documents contradict each other on strategy, so there is no consistent stated strategy.";
   const key = { F1: F.quadrant, F2: F.type, F3: F.classification, F4: F.mode }[fw];
   return COPY[fw].plain[key] || F.implication || F.meaning || "";
 }

@@ -11,7 +11,6 @@ import ReviewScreen from "@/components/flow/ReviewScreen";
 import DiagnosisScreen from "@/components/flow/DiagnosisScreen";
 import { loadSession, sessionSet, clearAll } from "@/lib/store";
 
-const STAGES = ["Upload", "Read and extract", "Confirm figures", "Diagnosis"];
 const STEP = ["", "read", "review", "diagnosis"];
 const urlFor = (s) => (s ? `?step=${STEP[s]}` : window.location.pathname);
 
@@ -249,26 +248,7 @@ export default function Home() {
     );
   }
 
-  return (
-    <main>
-      <header className="masthead">
-        <div className="wrap">
-          <div className="brand">
-            <h1>Ambidexterity Analyzer</h1>
-            <p>How well does an organization balance exploring the new with exploiting what it already does well? Upload a company's public documents and the tool reads them, scores four organization-theory frameworks and shows the evidence behind every conclusion.</p>
-          </div>
-          <ol className="stages" aria-label="Progress">
-            {STAGES.map((s, i) => (
-              <li key={s} className={i === stage ? "now" : i < stage ? "past" : ""}><span>{i + 1}</span>{s}</li>
-            ))}
-          </ol>
-        </div>
-      </header>
-
-      <div className="wrap body">
-        {stage === 3 && result && <DiagnosisScreen result={result} onReset={reset} testMode={health?.mock} />}
-      </div>
-      <footer className="wrap foot">Designing Work Organisations, IIM Lucknow. Frameworks from Daft and Uppal (2020), Duncan (1972), Miles and Snow (1978), March (1991) and O'Reilly and Tushman (2004).</footer>
-    </main>
-  );
+  // The diagnosis has its own full-screen layout, like the reading and review screens
+  if (stage === 3 && result) return <DiagnosisScreen result={result} onReset={reset} testMode={health?.mock} />;
+  return <main className="lx" />;
 }
