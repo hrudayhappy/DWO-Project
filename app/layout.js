@@ -5,6 +5,7 @@ import "@fontsource-variable/google-sans-flex/opsz.css";
 import "./globals.css";
 import "./landing.css";
 import "./flow.css";
+import "./diagnosis.css";
 
 export const metadata = {
   title: "Ambidexterity Analyzer",

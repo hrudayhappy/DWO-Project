@@ -1,14 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { runPipeline, initialFigures, applyFigures, fetchNarrative, FIGURES } from "@/lib/pipeline";
+import { runPipeline, initialFigures, applyFigures, fetchConclusion, fetchLogo, FIGURES } from "@/lib/pipeline";
 import { runDiagnosis } from "@/lib/engine";
 import { INDUSTRY_PROFILES, DEFAULT_INDUSTRY } from "@/lib/industryProfile";
-import Results from "@/components/Results";
 import DocumentDrop from "@/components/upload/DocumentDrop";
 import RunButton from "@/components/upload/RunButton";
 import Landing from "@/components/landing/Landing";
 import ReadingScreen from "@/components/flow/ReadingScreen";
 import ReviewScreen from "@/components/flow/ReviewScreen";
+import DiagnosisScreen from "@/components/flow/DiagnosisScreen";
 import { loadSession, sessionSet, clearAll } from "@/lib/store";
 
 const STAGES = ["Upload", "Read and extract", "Confirm figures", "Diagnosis"];
@@ -54,7 +54,7 @@ export default function Home() {
         if (s === 3 && !st.result) s = st.run && st.figs ? 2 : 0;
         if (s === 2 && !(st.run && st.figs)) s = 0;
         if (s === 1) { if (st.run && st.figs) s = 2; else { resumeRun.current = true; s = 0; } }
-        if (s === 3 && st.result.summary == null && !st.result.summaryError) needSummary.current = true;
+        if (s === 3 && (st.result.conclusion == null || st.result.conclusion.error || st.result.logo === undefined)) needSummary.current = true;
       }
       setStage(s); prevStage.current = s;
       window.history.replaceState({ stage: s }, "", urlFor(s));
@@ -105,13 +105,19 @@ export default function Home() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  // If the page was refreshed before the written summary arrived, ask for it again.
+  // If the page was refreshed before the conclusion or the logo arrived, ask for them again.
   useEffect(() => {
     if (!hydrated || !needSummary.current || !result) return;
     needSummary.current = false;
-    fetchNarrative(result, result.context, form.passcode).then((summary) => setResult((r) => ({ ...r, summary }))).catch((e) => setResult((r) => ({ ...r, summary: "", summaryError: e.message })));
+    finishDiagnosis(result);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated]);
+
+  // The conclusion is written by the AI from the computed results; the logo is looked up on the web.
+  function finishDiagnosis(res) {
+    if (res.conclusion == null || res.conclusion.error) fetchConclusion(res, form.passcode).then((conclusion) => setResult((r) => (r && r.generatedAt === res.generatedAt ? { ...r, conclusion } : r)));
+    if (res.logo === undefined) fetchLogo(res.context.company, form.passcode).then((logo) => setResult((r) => (r && r.generatedAt === res.generatedAt ? { ...r, logo } : r)));
+  }
 
   const log = {
     start(text) { const id = logRef.current.length; logRef.current = [...logRef.current, { id, text, state: "running" }]; setLogItems(logRef.current); return id; },
@@ -168,19 +174,14 @@ export default function Home() {
   const current = [...logItems].reverse().find((l) => l.state === "running");
   const [stepLabel, stepDetail] = current ? current.text.split(/:\s*/) : [null, null];
 
-  async function diagnose() {
+  function diagnose() {
     const { extraction, figures } = applyFigures(run.extraction, figs);
     const profile = INDUSTRY_PROFILES[DEFAULT_INDUSTRY];
-    const res = runDiagnosis(extraction, figures, profile);
-    setResult({ ...res, context, run: { ...run, extraction }, figures: figs, summary: null, generatedAt: new Date().toISOString() });
+    const res = { ...runDiagnosis(extraction, figures, profile), context, run: { ...run, extraction }, figures: figs, conclusion: null, logo: undefined, generatedAt: new Date().toISOString() };
+    setResult(res);
     setStage(3);
     window.scrollTo({ top: 0 });
-    try {
-      const summary = await fetchNarrative(res, context, form.passcode);
-      setResult((r) => ({ ...r, summary }));
-    } catch (e) {
-      setResult((r) => ({ ...r, summary: "", summaryError: e.message }));
-    }
+    finishDiagnosis(res);
   }
 
   // Starting again is the one deliberate way to drop the saved analysis.
@@ -265,7 +266,7 @@ export default function Home() {
       </header>
 
       <div className="wrap body">
-        {stage === 3 && result && <Results result={result} onReset={reset} />}
+        {stage === 3 && result && <DiagnosisScreen result={result} onReset={reset} testMode={health?.mock} />}
       </div>
       <footer className="wrap foot">Designing Work Organisations, IIM Lucknow. Frameworks from Daft and Uppal (2020), Duncan (1972), Miles and Snow (1978), March (1991) and O'Reilly and Tushman (2004).</footer>
     </main>
